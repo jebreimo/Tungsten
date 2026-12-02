@@ -231,9 +231,22 @@ namespace Tungsten
             glDrawArrays(mode, first, count);
         }
 
+        void draw_arrays_instanced(GLenum mode, GLint first, GLsizei count,
+                                   GLsizei instance_count) override
+        {
+            glDrawArraysInstanced(mode, first, count, instance_count);
+        }
+
         void draw_elements(GLenum mode, GLsizei count, GLenum type, const void* indices) override
         {
             glDrawElements(mode, count, type, indices);
+        }
+
+        void draw_elements_instanced(GLenum mode, GLsizei count, GLenum type,
+                                     const void* indices,
+                                     GLsizei instance_count) override
+        {
+            glDrawElementsInstanced(mode, count, type, indices, instance_count);
         }
 
         void enable(GLenum cap) override
@@ -561,6 +574,11 @@ namespace Tungsten
                                    const void* pointer) override
         {
             glVertexAttribPointer(index, size, type, normalized, stride, pointer);
+        }
+
+        void vertex_attrib_divisor(GLuint index, GLuint divisor) override
+        {
+            glVertexAttribDivisor(index, divisor);
         }
 
         void scissor(GLint x, GLint y,

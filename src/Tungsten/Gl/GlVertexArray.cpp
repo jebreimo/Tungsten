@@ -55,6 +55,12 @@ namespace Tungsten
         THROW_IF_GL_ERROR();
     }
 
+    void set_vertex_attribute_divisor(uint32_t location, uint32_t divisor)
+    {
+        get_ogl_wrapper().vertex_attrib_divisor(location, divisor);
+        THROW_IF_GL_ERROR();
+    }
+
     void define_vertex_attribute_pointer(uint32_t location,
                                          int32_t size,
                                          VertexAttributeDataType type,

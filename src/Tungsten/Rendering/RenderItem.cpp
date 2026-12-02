@@ -88,4 +88,20 @@ namespace Tungsten
     {
         skin_palette_ = palette;
     }
+
+    uint32_t RenderItem::instance_offset() const
+    {
+        return instance_offset_;
+    }
+
+    uint32_t RenderItem::instance_count() const
+    {
+        return instance_count_;
+    }
+
+    void RenderItem::set_instances(uint32_t offset, uint32_t count)
+    {
+        instance_offset_ = offset;
+        instance_count_ = count;
+    }
 } // Tungsten

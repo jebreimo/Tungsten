@@ -31,6 +31,10 @@ namespace Tungsten
      * (front-to-back, batching state changes), then the transparent list
      * (back-to-front). Both draw in one loop: each item's depth, blend and
      * raster state travels on its pipeline rather than being toggled per pass.
+     *
+     * The snapshot's instance data goes up in one upload per frame, like
+     * the per-draw blocks. An item whose pipeline is instanced is drawn once
+     * per instance in its range of that data.
      */
     class Renderer
     {

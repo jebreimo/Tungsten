@@ -152,6 +152,15 @@ namespace Tungsten
 
         void build(const Scene& scene, NodeId camera_node, RenderSnapshot& out);
 
+        void add_instanced(const InstancedDraw& draw, RenderSnapshot& out);
+
+        /**
+         * The view-space depth of @a position as a fraction of the far
+         * plane's distance, clamped to [0, 1].
+         */
+        [[nodiscard]]
+        float normalized_depth(const Xyz::Vector3F& position) const;
+
         /**
          * Fills the SoA bounds scratch and the per-item flags for every
          * renderable in the scene. The scratch arrays are sized to the scene's
@@ -321,13 +330,7 @@ namespace Tungsten
 
             // The view-space distance to the item's origin, for depth
             // ordering.
-            const Xyz::Vector3F position = translation_of(world);
-            const float view_z = view[2, 0] * position[0]
-                                 + view[2, 1] * position[1]
-                                 + view[2, 2] * position[2]
-                                 + view[2, 3];
-            // The camera looks along -z, so distance in front of it is -view_z.
-            const float depth = std::clamp(-view_z / far_plane, 0.0f, 1.0f);
+            const float depth = normalized_depth(translation_of(world));
 
             RenderItem item;
             if (renderable.skin)
@@ -403,6 +406,64 @@ namespace Tungsten
         return index;
     }
 
+    void SnapshotBuilder::Members::add_instanced(const InstancedDraw& draw,
+                                                 RenderSnapshot& out)
+    {
+        const Material& material = resources.get_material(draw.material);
+        const PipelineDescriptor& pipeline =
+            resources.get_pipeline(material.pipeline);
+        if (!pipeline.instance_layout)
+        {
+            TUNGSTEN_THROW("SnapshotBuilder: the material's pipeline is not"
+                " instanced.");
+        }
+        if (draw.instances.size()
+            != size_t(draw.instance_count) * pipeline.instance_stride)
+        {
+            TUNGSTEN_THROW("SnapshotBuilder: the size of the instance data"
+                " doesn't match the instance count.");
+        }
+        if (draw.instance_count == 0)
+            return;
+
+        // Every item's range starts on a 16-byte boundary, so attribute
+        // offsets stay aligned whatever the previous item's stride was.
+        auto& data = out.instance_data;
+        const size_t offset = (data.size() + 15) / 16 * 16;
+        if (offset + draw.instances.size() > UINT32_MAX)
+            TUNGSTEN_THROW("SnapshotBuilder: too much instance data.");
+        data.resize(offset);
+        data.insert(data.end(), draw.instances.begin(), draw.instances.end());
+
+        const auto& world = draw.world_transform;
+        RenderItem item;
+        item.set_world_transform(world);
+        item.set_normal_matrix(compute_normal_matrix(world));
+        item.set_mesh(draw.mesh);
+        item.set_material(draw.material);
+        item.set_pipeline(material.pipeline);
+        item.set_instances(uint32_t(offset), draw.instance_count);
+        const bool transparent = material.queue == RenderQueue::TRANSPARENT;
+        item.set_sort_key(compute_sort_key(
+            draw.render_layer, material.pipeline.index, draw.material.index,
+            draw.mesh.index, normalized_depth(translation_of(world)),
+            transparent));
+
+        auto& items = transparent ? out.transparent_items : out.opaque_items;
+        items.push_back(item);
+    }
+
+    float SnapshotBuilder::Members::normalized_depth(
+        const Xyz::Vector3F& position) const
+    {
+        const float view_z = view[2, 0] * position[0]
+                             + view[2, 1] * position[1]
+                             + view[2, 2] * position[2]
+                             + view[2, 3];
+        // The camera looks along -z, so distance in front of it is -view_z.
+        return std::clamp(-view_z / far_plane, 0.0f, 1.0f);
+    }
+
     SnapshotBuilder::SnapshotBuilder(ResourceManager& resources)
         : members_(std::make_unique<Members>(resources))
     {
@@ -414,5 +475,11 @@ namespace Tungsten
                                 RenderSnapshot& out)
     {
         members_->build(scene, camera_node, out);
+    }
+
+    void SnapshotBuilder::add_instanced(const InstancedDraw& draw,
+                                        RenderSnapshot& out)
+    {
+        members_->add_instanced(draw, out);
     }
 } // Tungsten

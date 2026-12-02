@@ -207,9 +207,24 @@ namespace Tungsten
         {
         }
 
+        void draw_arrays_instanced([[maybe_unused]] GLenum mode,
+                                   [[maybe_unused]] GLint first,
+                                   [[maybe_unused]] GLsizei count,
+                                   [[maybe_unused]] GLsizei instance_count) override
+        {
+        }
+
         void draw_elements([[maybe_unused]] GLenum mode, [[maybe_unused]] GLsizei count,
                            [[maybe_unused]] GLenum type,
                            [[maybe_unused]] const void* indices) override
+        {
+        }
+
+        void draw_elements_instanced([[maybe_unused]] GLenum mode,
+                                     [[maybe_unused]] GLsizei count,
+                                     [[maybe_unused]] GLenum type,
+                                     [[maybe_unused]] const void* indices,
+                                     [[maybe_unused]] GLsizei instance_count) override
         {
         }
 
@@ -532,6 +547,11 @@ namespace Tungsten
                                    [[maybe_unused]] GLboolean normalized,
                                    [[maybe_unused]] GLsizei stride,
                                    [[maybe_unused]] const void* pointer) override
+        {
+        }
+
+        void vertex_attrib_divisor([[maybe_unused]] GLuint index,
+                                   [[maybe_unused]] GLuint divisor) override
         {
         }
 

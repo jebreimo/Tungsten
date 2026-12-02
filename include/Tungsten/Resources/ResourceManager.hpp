@@ -228,7 +228,9 @@ namespace Tungsten
          *
          * Validates once, here, that the descriptor's vertex layout provides
          * every attribute semantic its shader reads — so a mismatch is caught
-         * where the two are named together, not on each draw.
+         * where the two are named together, not on each draw. The
+         * attributes of an instance layout count too, and must all be in
+         * stream 0 and fit within the instance stride.
          */
         PipelineRef register_pipeline(const PipelineDescriptor& descriptor);
 
@@ -255,6 +257,9 @@ namespace Tungsten
          * create_mesh.
          */
         void validate_mesh_layout(const Mesh& mesh, const VertexLayout& layout);
+
+        static void validate_instance_layout(const VertexLayout& layout,
+                                             uint16_t stride);
 
         /**
          * Returns the geometry binding for the mesh's stream and element

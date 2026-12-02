@@ -97,11 +97,21 @@ namespace Tungsten
      * shader constrains which attribute semantics must be present, but a
      * pipeline pins how they are packed, which is what MTLVertexDescriptor
      * and VkPipelineVertexInputStateCreateInfo describe.
+     *
+     * A pipeline with an `instance_layout` is instanced: every RenderItem
+     * drawn through it is drawn once per instance in its range of the
+     * snapshot's instance data, and the attributes in `instance_layout`
+     * advance per instance rather than per vertex. All its attributes are
+     * read from one stream, `instance_stride` bytes per instance.
      */
     struct PipelineDescriptor
     {
         ShaderProgramRef shader;
         VertexLayoutRef layout;
+        /** The per-instance attributes, or null if not instanced. */
+        VertexLayoutRef instance_layout;
+        /** The size of one instance's data, in bytes. */
+        uint16_t instance_stride = 0;
         TopologyType primitive = TopologyType::TRIANGLES;
         RenderQueue queue = RenderQueue::OPAQUE;
         DepthState depth;

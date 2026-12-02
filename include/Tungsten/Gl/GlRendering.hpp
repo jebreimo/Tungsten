@@ -46,6 +46,19 @@ namespace Tungsten
     void draw_elements(TopologyType topology, ElementIndexType type,
                        int32_t offset, int32_t count);
 
+    /**
+     * Draws @a count vertices starting at @a offset, @a instance_count times.
+     */
+    void draw_array_instanced(TopologyType topology, int32_t offset,
+                              int32_t count, int32_t instance_count);
+
+    /**
+     * Draws @a count indices starting at @a offset, @a instance_count times.
+     */
+    void draw_elements_instanced(TopologyType topology, ElementIndexType type,
+                                 int32_t offset, int32_t count,
+                                 int32_t instance_count);
+
     void draw_elements_16(TopologyType topology, int32_t offset, int32_t count);
 
     void draw_elements_32(TopologyType topology, int32_t offset, int32_t count);

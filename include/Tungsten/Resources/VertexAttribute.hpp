@@ -18,6 +18,10 @@ namespace Tungsten
      * *what* an attribute is (a position, a normal, ...) rather than hard-coding
      * *where* it goes. The indexed members (TEX_COORD_0/_1, COLOR_0) follow the
      * glTF multi-channel convention.
+     *
+     * INSTANCE_0 to INSTANCE_3 are per-instance attributes with no fixed
+     * meaning: they appear only in a PipelineDescriptor's instance_layout,
+     * and each shader family that reads them says what they hold.
      */
     enum class AttributeSemantic : uint8_t
     {
@@ -29,7 +33,11 @@ namespace Tungsten
         TEX_COORD_1,
         COLOR_0,
         BONE_INDICES,
-        BONE_WEIGHTS
+        BONE_WEIGHTS,
+        INSTANCE_0,
+        INSTANCE_1,
+        INSTANCE_2,
+        INSTANCE_3
     };
 
     /**

@@ -76,6 +76,26 @@ namespace Tungsten
         THROW_IF_GL_ERROR();
     }
 
+    void draw_array_instanced(TopologyType topology, int32_t offset,
+                              int32_t count, int32_t instance_count)
+    {
+        get_ogl_wrapper().draw_arrays_instanced(to_ogl_draw_mode(topology),
+                                                offset, count, instance_count);
+        THROW_IF_GL_ERROR();
+    }
+
+    void draw_elements_instanced(TopologyType topology, ElementIndexType type,
+                                 int32_t offset, int32_t count,
+                                 int32_t instance_count)
+    {
+        const intptr_t tmp_offset = offset * get_type_size(type);
+        get_ogl_wrapper().draw_elements_instanced(
+            to_ogl_draw_mode(topology), count,
+            to_ogl_element_index_type(type),
+            reinterpret_cast<void*>(tmp_offset), instance_count);
+        THROW_IF_GL_ERROR();
+    }
+
     void draw_elements_16(TopologyType topology, int32_t offset, int32_t count)
     {
         draw_elements(topology, ElementIndexType::UINT16, offset, count);

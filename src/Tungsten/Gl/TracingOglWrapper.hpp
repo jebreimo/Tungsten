@@ -288,11 +288,29 @@ namespace Tungsten
             wrapper->draw_arrays(mode, first, count);
         }
 
+        void draw_arrays_instanced(GLenum mode, GLint first, GLsizei count,
+                                   GLsizei instance_count) override
+        {
+            log("glDrawArraysInstanced({}, {}, {}, {})", mode, first, count,
+                instance_count);
+            wrapper->draw_arrays_instanced(mode, first, count, instance_count);
+        }
+
         void draw_elements(GLenum mode, GLsizei count, GLenum type, const void* indices) override
         {
             log("glDrawElements({}, {}, {}, {})", mode, count, type,
                 static_cast<const void*>(indices));
             wrapper->draw_elements(mode, count, type, indices);
+        }
+
+        void draw_elements_instanced(GLenum mode, GLsizei count, GLenum type,
+                                     const void* indices,
+                                     GLsizei instance_count) override
+        {
+            log("glDrawElementsInstanced({}, {}, {}, {}, {})", mode, count,
+                type, static_cast<const void*>(indices), instance_count);
+            wrapper->draw_elements_instanced(mode, count, type, indices,
+                                             instance_count);
         }
 
         void enable(GLenum cap) override
@@ -700,6 +718,12 @@ namespace Tungsten
             log("glVertexAttribPointer({}, {}, {}, {}, {}, {})", index, size, type, normalized,
                 stride, static_cast<const void*>(pointer));
             wrapper->vertex_attrib_pointer(index, size, type, normalized, stride, pointer);
+        }
+
+        void vertex_attrib_divisor(GLuint index, GLuint divisor) override
+        {
+            log("glVertexAttribDivisor({}, {})", index, divisor);
+            wrapper->vertex_attrib_divisor(index, divisor);
         }
 
         void scissor(GLint x, GLint y,

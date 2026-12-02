@@ -521,13 +521,41 @@ namespace Tungsten
         // that names a shader and a vertex layout together, so this is where
         // a mismatch between them can be reported against both.
         const auto required = get_shader(descriptor.shader).required_attributes;
-        const auto provided = get_layout(descriptor.layout).semantics();
+        auto provided = get_layout(descriptor.layout).semantics();
+        if (descriptor.instance_layout)
+        {
+            validate_instance_layout(get_layout(descriptor.instance_layout),
+                                     descriptor.instance_stride);
+            provided = AttributeSemanticMask(
+                provided | get_layout(descriptor.instance_layout).semantics());
+        }
         if ((provided & required) != required)
         {
             TUNGSTEN_THROW("ResourceManager: the pipeline's vertex layout does"
                 " not provide every vertex attribute its shader reads.");
         }
         return members_->pipeline_registry.register_pipeline(descriptor);
+    }
+
+    void ResourceManager::validate_instance_layout(const VertexLayout& layout,
+                                                   uint16_t stride)
+    {
+        if (layout.attributes.empty())
+            TUNGSTEN_THROW("ResourceManager: the instance layout is empty.");
+
+        for (const auto& attribute : layout.attributes)
+        {
+            if (attribute.stream_index != 0)
+            {
+                TUNGSTEN_THROW("ResourceManager: instance attributes must all"
+                    " be in stream 0.");
+            }
+            if (attribute.offset_in_stream + byte_size(attribute) > stride)
+            {
+                TUNGSTEN_THROW("ResourceManager: an instance attribute"
+                    " reaches past the instance stride.");
+            }
+        }
     }
 
     const PipelineDescriptor&

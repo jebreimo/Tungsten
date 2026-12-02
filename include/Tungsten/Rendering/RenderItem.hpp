@@ -60,6 +60,20 @@ namespace Tungsten
         void set_skin_palette(uint32_t palette);
 
         /**
+         * Where the item's instances start in RenderSnapshot::instance_data,
+         * in bytes. Only read when the item's pipeline is instanced.
+         */
+        [[nodiscard]] uint32_t instance_offset() const;
+
+        /**
+         * The number of instances to draw. Only read when the item's
+         * pipeline is instanced.
+         */
+        [[nodiscard]] uint32_t instance_count() const;
+
+        void set_instances(uint32_t offset, uint32_t count);
+
+        /**
          * Returns the item's std140 per-draw block — a column-major mat4 u_model
          * followed by a mat3 u_normal_matrix, whose three columns std140 pads
          * to vec4 each. 16 + 12 floats, ready to upload verbatim to the
@@ -78,5 +92,7 @@ namespace Tungsten
         PipelineRef pipeline_ = {};
         uint64_t sort_key_ = 0;
         uint32_t skin_palette_ = NO_SKIN_PALETTE;
+        uint32_t instance_offset_ = 0;
+        uint32_t instance_count_ = 0;
     };
 } // Tungsten

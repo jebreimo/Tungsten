@@ -19,6 +19,7 @@
 #include "Tungsten/Gl/GlStateManagement.hpp"
 #include "GlPipelineBinder.hpp"
 #include "Tungsten/Gl/GlTexture.hpp"
+#include "Tungsten/Gl/GlVertexArray.hpp"
 #include "Tungsten/Resources/GlStateCache.hpp"
 #include "Tungsten/Resources/Material.hpp"
 #include "Tungsten/Resources/Mesh.hpp"
@@ -28,6 +29,7 @@
 #include "Tungsten/Resources/ShaderProgram.hpp"
 #include "Tungsten/Resources/Texture.hpp"
 #include "Tungsten/Resources/VertexAttribute.hpp"
+#include "Tungsten/Resources/VertexLayout.hpp"
 #include "Tungsten/SceneGraph/Skin.hpp"
 #include "Tungsten/TungstenException.hpp"
 #include "../Resources/UboBindings.hpp"
@@ -115,6 +117,24 @@ namespace Tungsten
         void upload_skin_palettes(const RenderSnapshot& snapshot);
 
         /**
+         * Uploads the snapshot's instance data to the instance buffer.
+         */
+        void upload_instance_data(const RenderSnapshot& snapshot);
+
+        /**
+         * Points the instance attributes of the bound VAO at the item's
+         * range of the instance buffer, and enables them.
+         */
+        void bind_instances(const PipelineDescriptor& pipeline,
+                            const RenderItem& item);
+
+        /**
+         * Disables the instance attributes again, returning the shared VAO
+         * to the state it was baked with.
+         */
+        void unbind_instances(const PipelineDescriptor& pipeline);
+
+        /**
          * Draws one item, binding its slice of the packed per-draw buffer.
          */
         void draw_item(const RenderItem& item, size_t slot);
@@ -137,6 +157,9 @@ namespace Tungsten
         BufferHandle per_frame_ubo;
         BufferHandle per_draw_ubo;
         BufferHandle skin_ubo;
+        BufferHandle instance_vbo;
+        /** The size of the current snapshot's instance data, in bytes. */
+        size_t instance_data_size = 0;
         /**
          * 1×1 white, bound to every sampler unit the material leaves
          * unfilled: a sampler must see a complete texture even when the
@@ -183,6 +206,7 @@ namespace Tungsten
         per_frame_ubo = generate_buffer();
         per_draw_ubo = generate_buffer();
         skin_ubo = generate_buffer();
+        instance_vbo = generate_buffer();
 
         // Only binding 0 is set once and left alone; its buffer never changes,
         // so there is no repeated bind for the state cache to elide. Binding 1
@@ -238,6 +262,7 @@ namespace Tungsten
         append_sorted(snapshot.transparent_items);
         upload_per_draw_blocks();
         upload_skin_palettes(snapshot);
+        upload_instance_data(snapshot);
 
         // One loop over both lists. The opaque run comes first because it was
         // appended first, and each item's depth, blend and raster state now
@@ -417,12 +442,68 @@ namespace Tungsten
                         skin_staging.data(), BufferUsage::DYNAMIC_DRAW);
     }
 
+    void Renderer::Members::upload_instance_data(
+        const RenderSnapshot& snapshot)
+    {
+        instance_data_size = snapshot.instance_data.size();
+        if (snapshot.instance_data.empty())
+            return;
+
+        // Respecified every frame for the same reason as the per-draw
+        // blocks: the driver can hand back memory the GPU isn't reading.
+        bind_buffer(BufferTarget::ARRAY, instance_vbo.id());
+        set_buffer_data(BufferTarget::ARRAY,
+                        static_cast<ptrdiff_t>(snapshot.instance_data.size()),
+                        snapshot.instance_data.data(),
+                        BufferUsage::DYNAMIC_DRAW);
+    }
+
+    void Renderer::Members::bind_instances(const PipelineDescriptor& pipeline,
+                                           const RenderItem& item)
+    {
+        const size_t end = size_t(item.instance_offset())
+                           + size_t(item.instance_count())
+                             * pipeline.instance_stride;
+        if (end > instance_data_size)
+        {
+            TUNGSTEN_THROW("Renderer: the item's instances reach past the end"
+                " of the snapshot's instance data.");
+        }
+
+        // GLES 3.00 has no base instance, so the item's offset goes into the
+        // attribute pointers instead.
+        bind_buffer(BufferTarget::ARRAY, instance_vbo.id());
+        const auto& layout = resources.get_layout(pipeline.instance_layout);
+        for (const VertexAttribute& attr : layout.attributes)
+        {
+            const uint32_t location = attribute_location(attr.semantic);
+            define_vertex_attribute_pointer(
+                location, attr.component_count, attr.data_type,
+                pipeline.instance_stride,
+                size_t(item.instance_offset()) + attr.offset_in_stream,
+                attr.normalized);
+            set_vertex_attribute_divisor(location, 1);
+            enable_vertex_attribute(location);
+        }
+    }
+
+    void Renderer::Members::unbind_instances(
+        const PipelineDescriptor& pipeline)
+    {
+        const auto& layout = resources.get_layout(pipeline.instance_layout);
+        for (const VertexAttribute& attr : layout.attributes)
+            disable_vertex_attribute(attribute_location(attr.semantic));
+    }
+
     void Renderer::Members::draw_item(const RenderItem& item, size_t slot)
     {
         // Pipeline first, then material: the pipeline owns the program, and
         // the material's textures and parameter buffer hang off it.
         const PipelineDescriptor& pipeline
             = resources.get_pipeline(item.pipeline());
+        const bool instanced = bool(pipeline.instance_layout);
+        if (instanced && item.instance_count() == 0)
+            return;
         pipelines.bind(pipeline);
 
         if (item.material() != current_material)
@@ -466,7 +547,28 @@ namespace Tungsten
                               MAX_SKIN_JOINTS * 16 * sizeof(float));
         }
 
-        if (mesh.ebo.arena)
+        if (instanced)
+        {
+            bind_instances(pipeline, item);
+            const auto instances = static_cast<int32_t>(item.instance_count());
+            if (mesh.ebo.arena)
+            {
+                draw_elements_instanced(pipeline.primitive, mesh.index_type,
+                                        static_cast<int32_t>(mesh.ebo.offset),
+                                        static_cast<int32_t>(mesh.ebo.count),
+                                        instances);
+            }
+            else if (!mesh.streams.empty())
+            {
+                draw_array_instanced(
+                    pipeline.primitive,
+                    static_cast<int32_t>(mesh.streams[0].offset),
+                    static_cast<int32_t>(mesh.streams[0].count),
+                    instances);
+            }
+            unbind_instances(pipeline);
+        }
+        else if (mesh.ebo.arena)
         {
             // The slice's offset is in index units, which is what
             // draw_elements takes; the indices are absolute (rebased at

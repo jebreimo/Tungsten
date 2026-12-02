@@ -6,6 +6,7 @@
 // License text is included with the source distribution.
 //****************************************************************************
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 #include <Xyz/Matrix.hpp>
@@ -61,6 +62,10 @@ namespace Tungsten
         /** The skins in joint_matrices, one per Skin drawn this frame; a
          *  skinned item names its palette by index. */
         std::vector<SkinPalette> skin_palettes;
+        /** The per-instance data of every instanced item, packed by each
+         *  item's pipeline's instance layout; an item names its range with
+         *  RenderItem::instance_offset and instance_count. */
+        std::vector<std::byte> instance_data;
 
         /**
          * Resets the snapshot for reuse, keeping the vectors' backing storage so
@@ -73,6 +78,7 @@ namespace Tungsten
             lights.clear();
             joint_matrices.clear();
             skin_palettes.clear();
+            instance_data.clear();
             view_matrix = {};
             projection_matrix = {};
             camera_position = {};

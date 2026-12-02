@@ -123,8 +123,16 @@ namespace Tungsten
 
         virtual void draw_arrays(GLenum mode, GLint first, GLsizei count) = 0;
 
+        virtual void draw_arrays_instanced(GLenum mode, GLint first,
+                                           GLsizei count,
+                                           GLsizei instance_count) = 0;
+
         virtual void draw_elements(GLenum mode, GLsizei count,
                                    GLenum type, const void* indices) = 0;
+
+        virtual void draw_elements_instanced(GLenum mode, GLsizei count,
+                                             GLenum type, const void* indices,
+                                             GLsizei instance_count) = 0;
 
         virtual void enable(GLenum cap) = 0;
 
@@ -273,6 +281,8 @@ namespace Tungsten
         virtual void vertex_attrib_pointer(GLuint index, GLint size, GLenum type,
                                            GLboolean normalized, GLsizei stride,
                                            const void* pointer) = 0;
+
+        virtual void vertex_attrib_divisor(GLuint index, GLuint divisor) = 0;
 
         virtual void scissor(GLint x, GLint y,
                              GLsizei width, GLsizei height) = 0;

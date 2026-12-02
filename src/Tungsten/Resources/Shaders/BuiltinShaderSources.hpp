@@ -20,4 +20,6 @@ namespace Tungsten
     extern const std::string INFINITE_GRID_FRAGMENT;
     extern const std::string GRID_AXIS_VERTEX;
     extern const std::string GRID_AXIS_FRAGMENT;
+    extern const std::string SPRITE_VERTEX;
+    extern const std::string SPRITE_FRAGMENT;
 }

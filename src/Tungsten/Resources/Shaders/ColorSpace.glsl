@@ -25,3 +25,14 @@ vec3 linear_to_srgb(vec3 color)
     vec3 high = 1.055 * pow(color, vec3(1.0 / 2.4)) - 0.055;
     return mix(high, low, cutoff);
 }
+
+// The inverse of linear_to_srgb, for sRGB colours that reach a shader
+// without passing through the CPU-side conversion, such as vertex or
+// instance attributes.
+vec3 srgb_to_linear(vec3 color)
+{
+    vec3 cutoff = vec3(lessThanEqual(color, vec3(0.04045)));
+    vec3 low = color / 12.92;
+    vec3 high = pow((color + 0.055) / 1.055, vec3(2.4));
+    return mix(high, low, cutoff);
+}

@@ -51,6 +51,12 @@ namespace Tungsten
     inline constexpr ShaderFamilyId GRID_AXIS_FAMILY = 4;
 
     /**
+     * The builtin shader family of SpriteSystem: unlit, instanced,
+     * optionally textured quads. Registered by SpriteSystem's constructor.
+     */
+    inline constexpr ShaderFamilyId SPRITE_FAMILY = 5;
+
+    /**
      * The first shader family id that applications may use for their own families.
      */
     inline constexpr ShaderFamilyId FIRST_USER_SHADER_FAMILY = 1000;

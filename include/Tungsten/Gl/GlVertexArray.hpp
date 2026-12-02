@@ -51,5 +51,11 @@ namespace Tungsten
 
     void disable_vertex_attribute(uint32_t location);
 
+    /**
+     * Sets how many instances share each value of the attribute at
+     * @a location: 0 advances it per vertex, 1 per instance.
+     */
+    void set_vertex_attribute_divisor(uint32_t location, uint32_t divisor);
+
     int32_t get_size_of_type(VertexAttributeDataType type);
 }

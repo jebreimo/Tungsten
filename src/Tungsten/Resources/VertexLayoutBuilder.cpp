@@ -85,6 +85,10 @@ namespace Tungsten
             };
         case AttributeSemantic::BONE_INDICES:
         case AttributeSemantic::BONE_WEIGHTS:
+        case AttributeSemantic::INSTANCE_0:
+        case AttributeSemantic::INSTANCE_1:
+        case AttributeSemantic::INSTANCE_2:
+        case AttributeSemantic::INSTANCE_3:
             // Four influences per vertex, as glTF's JOINTS_0 and WEIGHTS_0.
             // The indices are floats too: GLES 3.00 can read integer
             // attributes, but only through a separate pointer call, and a

@@ -19,4 +19,6 @@ namespace Tungsten
     extern const std::string INFINITE_GRID_FRAGMENT(#embed_text "InfiniteGrid-frag.glsl");
     extern const std::string GRID_AXIS_VERTEX(#embed_text "GridAxis-vert.glsl");
     extern const std::string GRID_AXIS_FRAGMENT(#embed_text "GridAxis-frag.glsl");
+    extern const std::string SPRITE_VERTEX(#embed_text "Sprite-vert.glsl");
+    extern const std::string SPRITE_FRAGMENT(#embed_text "Sprite-frag.glsl");
 }
