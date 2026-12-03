@@ -13,6 +13,7 @@
 #include <tuple>
 #include <vector>
 #include <Xyz/Rectangle.hpp>
+#include <Yimage/ImageAlgorithms.hpp>
 #include "Tungsten/Color.hpp"
 #include "Tungsten/Rendering/TextStyle.hpp"
 #include "Tungsten/Resources/BuiltinShaders.hpp"
@@ -510,7 +511,10 @@ namespace Tungsten
                 return atlas.texture;
         }
 
-        const Yimage::Image& image = font->image;
+        // The glyphs' texture coordinates count rows from the bottom, as
+        // OpenGL does, but the image's first row is its top.
+        Yimage::Image image = font->image;
+        Yimage::flip_vertically(image.mutable_view());
         const auto source_format = get_ogl_pixel_type(image.pixel_type());
 
         // DATA: an atlas texel is a glyph's coverage, not a colour. Decoding
