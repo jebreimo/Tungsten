@@ -36,6 +36,8 @@ add_executable(TungstenTest
     test_SdlApplication.cpp
     test_SceneGraph.cpp
     test_SnapshotBuilder.cpp
+    test_SoundMixer.cpp
+    test_SoundSynth.cpp
     test_SpriteSystem.cpp
     test_TextSystem.cpp
     test_TextUtilities.cpp

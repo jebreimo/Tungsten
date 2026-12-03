@@ -28,6 +28,8 @@ It is one of several `jebreimo` libraries and depends on sibling projects
     `ModelBuilder` that creates one.
   - `Rendering/` — snapshot extraction, the renderer, and the text/font
     pipeline.
+  - `Audio/` — sounds, a software mixer and SDL audio output. Depends
+    only on SDL and the top-level headers, not on the folders above.
   - `Sdl/` (application scaffold), `Detail/` (internal helpers).
 - `src/Tungsten/` — implementation. Mirrors the include tree, plus
   `Resources/Shaders/` (builtin GLSL) and `Rendering/Fonts/` (builtin fonts).

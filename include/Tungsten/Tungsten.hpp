@@ -9,6 +9,8 @@
 
 #include "Animation/AnimationClip.hpp"
 #include "Animation/AnimationPlayer.hpp"
+#include "Audio/AudioOutput.hpp"
+#include "Audio/SoundSynth.hpp"
 #include "Collision2D.hpp"
 #include "Color.hpp"
 #include "DeviceInfo.hpp"
