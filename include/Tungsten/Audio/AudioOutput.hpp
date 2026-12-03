@@ -43,7 +43,20 @@ namespace Tungsten
         SoundId add_sound(Sound sound, const SoundOptions& options = {});
 
         /** See SoundMixer::play. */
-        void play(SoundId id, float volume = 1, float pan = 0);
+        VoiceId play(SoundId id, float volume = 1, float pan = 0);
+
+        /** See SoundMixer::play_loop. */
+        VoiceId play_loop(SoundId id, float volume = 1, float pan = 0);
+
+        /** See SoundMixer::set_voice. */
+        void set_voice(VoiceId voice, float volume, float pan);
+
+        /** See SoundMixer::stop. */
+        void stop(VoiceId voice);
+
+        /** See SoundMixer::is_playing. */
+        [[nodiscard]]
+        bool is_playing(VoiceId voice) const;
 
         /** See SoundMixer::set_master_volume. */
         void set_master_volume(float volume);

@@ -100,3 +100,22 @@ TEST_CASE("SoundSynth: mix_into adds at an offset and lengthens")
     const Sound other{.sample_rate = 20, .samples = {1}};
     REQUIRE_THROWS_AS(mix_into(target, other), TungstenException);
 }
+
+TEST_CASE("SoundSynth: a whole number of periods loops seamlessly")
+{
+    // 11 periods of 110 Hz in 0.1 s: twice that is the same thing twice.
+    ToneParams params{.waveform = Waveform::SINE,
+                      .start_frequency = 110, .end_frequency = 110,
+                      .attack = 0, .sustain = 0.1f, .release = 0};
+    const auto once = synthesize(params, 1000);
+    params.sustain = 0.2f;
+    const auto twice = synthesize(params, 1000);
+
+    REQUIRE(once.samples.size() == 100);
+    REQUIRE(twice.samples.size() == 200);
+    for (size_t i = 0; i < 100; ++i)
+    {
+        REQUIRE_THAT(twice.samples[100 + i],
+                     WithinAbs(once.samples[i], 1e-3));
+    }
+}

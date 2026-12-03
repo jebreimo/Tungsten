@@ -139,3 +139,87 @@ TEST_CASE("SoundMixer: bad sounds and ids are rejected")
                       TungstenException);
     REQUIRE_THROWS_AS(mixer.play(0), TungstenException);
 }
+
+TEST_CASE("SoundMixer: a loop repeats until it is stopped")
+{
+    // At this rate the fades take a single frame.
+    SoundMixer mixer(RATE);
+    const auto id = mixer.add_sound({.sample_rate = RATE,
+                                     .samples = {0.1f, 0.2f, 0.3f}});
+    const auto voice = mixer.play_loop(id, 1, -1);
+    REQUIRE(voice != 0);
+
+    const auto out = mix(mixer, 7);
+    const float expected[] = {0.1f, 0.2f, 0.3f, 0.1f, 0.2f, 0.3f, 0.1f};
+    for (size_t i = 0; i < 7; ++i)
+        REQUIRE_THAT(out[2 * i], WithinAbs(expected[i], 1e-6));
+    REQUIRE(mixer.is_playing(voice));
+
+    mixer.stop(voice);
+    std::ignore = mix(mixer, 1);
+    REQUIRE_FALSE(mixer.is_playing(voice));
+    REQUIRE(mixer.active_voices() == 0);
+}
+
+TEST_CASE("SoundMixer: loops fade in, and stopped voices fade out")
+{
+    // 10 ms is 10 frames at 1000 Hz.
+    SoundMixer mixer(1000);
+    const auto id = mixer.add_sound({.sample_rate = 1000,
+                                     .samples = std::vector<float>(50, 1)});
+    const auto voice = mixer.play_loop(id, 1, -1);
+
+    auto out = mix(mixer, 12);
+    REQUIRE_THAT(out[0], WithinAbs(0.1f, 1e-5));
+    REQUIRE_THAT(out[2 * 4], WithinAbs(0.5f, 1e-5));
+    REQUIRE_THAT(out[2 * 11], WithinAbs(1, 1e-5));
+
+    mixer.stop(voice);
+    out = mix(mixer, 12);
+    REQUIRE_THAT(out[0], WithinAbs(0.9f, 1e-5));
+    REQUIRE_THAT(out[2 * 10], WithinAbs(0, 1e-5));
+    REQUIRE_FALSE(mixer.is_playing(voice));
+}
+
+TEST_CASE("SoundMixer: set_voice changes a playing voice")
+{
+    SoundMixer mixer(RATE);
+    const auto id = mixer.add_sound(constant(10, 1));
+    const auto voice = mixer.play_loop(id, 1, -1);
+    std::ignore = mix(mixer, 1);
+
+    mixer.set_voice(voice, 0.5f, 1);
+    const auto out = mix(mixer, 1);
+    REQUIRE_THAT(out[0], WithinAbs(0, 1e-6));
+    REQUIRE_THAT(out[1], WithinAbs(0.5f, 1e-6));
+
+    // Stopped voices are ignored.
+    mixer.stop(voice);
+    std::ignore = mix(mixer, 1);
+    mixer.set_voice(voice, 1, 0);
+    mixer.stop(voice);
+    REQUIRE(mixer.active_voices() == 0);
+}
+
+TEST_CASE("SoundMixer: loops are never replaced by other sounds")
+{
+    SoundMixer mixer(RATE, 1);
+    const auto id = mixer.add_sound(constant(10, 0.1f));
+    const auto loop = mixer.play_loop(id);
+    REQUIRE(mixer.play(id) == 0);
+    REQUIRE(mixer.play_loop(id) == 0);
+    REQUIRE(mixer.is_playing(loop));
+}
+
+TEST_CASE("SoundMixer: every voice gets its own id")
+{
+    SoundMixer mixer(RATE);
+    const auto id = mixer.add_sound(constant(2, 0.1f));
+    const auto a = mixer.play(id);
+    const auto b = mixer.play(id);
+    REQUIRE(a != 0);
+    REQUIRE(b != 0);
+    REQUIRE(a != b);
+    std::ignore = mix(mixer, 2);
+    REQUIRE_FALSE(mixer.is_playing(a));
+}

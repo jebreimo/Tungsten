@@ -94,10 +94,34 @@ namespace Tungsten
         return members_->mixer.add_sound(std::move(sound), options);
     }
 
-    void AudioOutput::play(SoundId id, float volume, float pan)
+    VoiceId AudioOutput::play(SoundId id, float volume, float pan)
     {
         std::scoped_lock lock(members_->mutex);
-        members_->mixer.play(id, volume, pan);
+        return members_->mixer.play(id, volume, pan);
+    }
+
+    VoiceId AudioOutput::play_loop(SoundId id, float volume, float pan)
+    {
+        std::scoped_lock lock(members_->mutex);
+        return members_->mixer.play_loop(id, volume, pan);
+    }
+
+    void AudioOutput::set_voice(VoiceId voice, float volume, float pan)
+    {
+        std::scoped_lock lock(members_->mutex);
+        members_->mixer.set_voice(voice, volume, pan);
+    }
+
+    void AudioOutput::stop(VoiceId voice)
+    {
+        std::scoped_lock lock(members_->mutex);
+        members_->mixer.stop(voice);
+    }
+
+    bool AudioOutput::is_playing(VoiceId voice) const
+    {
+        std::scoped_lock lock(members_->mutex);
+        return members_->mixer.is_playing(voice);
     }
 
     void AudioOutput::set_master_volume(float volume)
