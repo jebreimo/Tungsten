@@ -321,6 +321,32 @@ TEST_CASE("Scene: removing a node drops the components of its whole subtree")
     REQUIRE(scene.components<LightComponent>().items.empty());
 }
 
+TEST_CASE("Scene: set_subtree_visible affects only the subtree")
+{
+    Scene scene;
+    auto root = scene.add_node();
+    auto child = root.add_child();
+    auto grandchild = child.add_child();
+    auto other = scene.add_node();
+    root.add(RenderableComponent{});
+    child.add(RenderableComponent{});
+    child.add(RenderableComponent{});
+    grandchild.add(TextComponent{});
+    other.add(RenderableComponent{});
+
+    scene.set_subtree_visible(child.id(), false);
+    const auto& renderables = scene.components<RenderableComponent>();
+    REQUIRE(renderables.items[0].visible);
+    REQUIRE_FALSE(renderables.items[1].visible);
+    REQUIRE_FALSE(renderables.items[2].visible);
+    REQUIRE(renderables.items[3].visible);
+    REQUIRE_FALSE(grandchild.get<TextComponent>().visible);
+
+    scene.set_subtree_visible(root.id(), true);
+    REQUIRE(renderables.items[1].visible);
+    REQUIRE(grandchild.get<TextComponent>().visible);
+}
+
 TEST_CASE("Scene: an id to a removed node stops resolving")
 {
     Scene scene;

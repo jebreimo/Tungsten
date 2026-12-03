@@ -95,6 +95,13 @@ namespace Tungsten
         [[nodiscard]]
         bool is_alive(NodeId id) const;
 
+        /**
+         * Shows or hides every renderable and text component on a node and
+         * its whole subtree, e.g. to make a model blink. Throws if id does
+         * not name a live node.
+         */
+        void set_subtree_visible(NodeId id, bool visible);
+
         [[nodiscard]]
         NodeId parent(NodeId id) const;
 

@@ -118,6 +118,31 @@ namespace Tungsten
         hierarchy_dirty_ = true;
     }
 
+    void Scene::set_subtree_visible(NodeId id, bool visible)
+    {
+        validate(id);
+        auto in_subtree = [&](NodeId node)
+        {
+            for (; node; node = parents_[node.index])
+            {
+                if (node == id)
+                    return true;
+            }
+            return false;
+        };
+
+        for (size_t i = 0; i < renderables_.owners.size(); ++i)
+        {
+            if (in_subtree(renderables_.owners[i]))
+                renderables_.items[i].visible = visible;
+        }
+        for (size_t i = 0; i < texts_.owners.size(); ++i)
+        {
+            if (in_subtree(texts_.owners[i]))
+                texts_.items[i].visible = visible;
+        }
+    }
+
     bool Scene::is_alive(NodeId id) const
     {
         return id
