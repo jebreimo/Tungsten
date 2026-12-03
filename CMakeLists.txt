@@ -115,6 +115,7 @@ add_library(Tungsten STATIC
     include/Tungsten/Rendering/InfiniteGrid.hpp
     include/Tungsten/Rendering/SpriteSystem.hpp
     include/Tungsten/Rendering/RenderItem.hpp
+    include/Tungsten/Rendering/ParticleSystem.hpp
     include/Tungsten/Rendering/RenderPassDescriptor.hpp
     include/Tungsten/Rendering/RenderSnapshot.hpp
     include/Tungsten/Rendering/Renderer.hpp
@@ -205,6 +206,7 @@ add_library(Tungsten STATIC
     src/Tungsten/Rendering/InfiniteGrid.cpp
     src/Tungsten/Rendering/SpriteSystem.cpp
     src/Tungsten/Rendering/RenderItem.cpp
+    src/Tungsten/Rendering/ParticleSystem.cpp
     src/Tungsten/Rendering/Renderer.cpp
     src/Tungsten/Rendering/SnapshotBuilder.cpp
     src/Tungsten/Rendering/TextSystem.cpp
