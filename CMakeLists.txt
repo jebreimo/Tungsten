@@ -85,6 +85,7 @@ add_library(Tungsten STATIC
     include/Tungsten/Animation/AnimationClip.hpp
     include/Tungsten/Animation/AnimationPlayer.hpp
     include/Tungsten/Audio/AudioOutput.hpp
+    include/Tungsten/Audio/Music.hpp
     include/Tungsten/Audio/Sound.hpp
     include/Tungsten/Audio/SoundMixer.hpp
     include/Tungsten/Audio/SoundSynth.hpp
@@ -173,6 +174,7 @@ add_library(Tungsten STATIC
     src/Tungsten/Animation/AnimationClip.cpp
     src/Tungsten/Animation/AnimationPlayer.cpp
     src/Tungsten/Audio/AudioOutput.cpp
+    src/Tungsten/Audio/Music.cpp
     src/Tungsten/Audio/SoundMixer.cpp
     src/Tungsten/Audio/SoundSynth.cpp
     src/Tungsten/Collision2D.cpp

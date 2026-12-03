@@ -55,6 +55,8 @@ namespace Tungsten
         {
             const auto start = params.start_frequency;
             const auto end = params.end_frequency;
+            if (start == end)
+                return start;
             if (start > 0 && end > 0)
                 return start * std::pow(end / start, fraction);
             return start + (end - start) * fraction;

@@ -28,6 +28,7 @@ add_executable(TungstenTest
     test_GltfImport.cpp
     test_GlStateCache.cpp
     test_ModelBuilder.cpp
+    test_Music.cpp
     test_ObjImport.cpp
     test_ParticleSystem.cpp
     test_PipelineRegistry.cpp
