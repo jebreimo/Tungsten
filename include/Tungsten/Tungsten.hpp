@@ -9,6 +9,7 @@
 
 #include "Animation/AnimationClip.hpp"
 #include "Animation/AnimationPlayer.hpp"
+#include "Collision2D.hpp"
 #include "Color.hpp"
 #include "DeviceInfo.hpp"
 #include "FixedStepClock.hpp"

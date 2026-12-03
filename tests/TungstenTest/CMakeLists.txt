@@ -18,6 +18,7 @@ add_executable(TungstenTest
     test_AnimationClip.cpp
     test_AnimationPlayer.cpp
     test_BuddyAllocator.cpp
+    test_Collision2D.cpp
     test_ColorMaterials.cpp
     test_ColorSpace.cpp
     test_FixedStepClock.cpp
